@@ -1,0 +1,17 @@
+# An example suite. Each task starts at the commit before a real change, and a trial makes the change again.
+name: Example replay suite
+description: >-
+  Replays a small merged change from a public repository. Compare two builder models on the same
+  tasks, and give each result as a difference from the baseline with a 95% interval.
+scopeMode: task
+configurations:
+  - name: builder-small
+    workers:
+      - worker: builder
+        model: small
+  - name: builder-medium
+    workers:
+      - worker: builder
+        model: medium
+tasks:
+  - slopgate-overload-rank

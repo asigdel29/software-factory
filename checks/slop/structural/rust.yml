@@ -1,0 +1,101 @@
+# Structural ast-grep rules for Rust. The rule ids have the same meaning as in typescript.yml.
+#
+# Two constructs do not count, because the other languages do not count them:
+# - `?` passes an error on. It is like `try` in Swift and `?.` in TypeScript.
+# - `loop` has no condition. Each of its exits is an `if` or a `match`, and that counts.
+
+# --- callables ---------------------------------------------------------------
+#
+# A closure is not a callable: its branches count toward the function that owns it. A trait method
+# with no body is a function_signature_item, so it is not here.
+id: callable-function
+language: rust
+severity: hint
+message: callable
+rule:
+  kind: function_item
+---
+id: meta-name-function
+language: rust
+severity: hint
+message: callable name
+rule:
+  kind: function_item
+  has: { field: name, pattern: $NAME }
+---
+# --- decision points ---------------------------------------------------------
+#
+# `else if` contains a new if_expression, so this rule counts it one time.
+id: dp-if
+language: rust
+severity: hint
+message: decision point
+rule:
+  kind: if_expression
+---
+id: dp-loop
+language: rust
+severity: hint
+message: decision point
+rule:
+  any:
+    - kind: for_expression
+    - kind: while_expression
+---
+# `let ... else` is the early return that `guard` is in Swift.
+id: dp-let-else
+language: rust
+severity: hint
+message: decision point
+rule:
+  kind: let_declaration
+  has: { field: alternative, kind: block }
+---
+# Each arm of a match, but not `_ =>`, which is the arm with no condition.
+id: dp-match-arm
+language: rust
+severity: hint
+message: decision point
+rule:
+  kind: match_arm
+  not:
+    has: { field: pattern, regex: '^_$' }
+---
+id: dp-logical
+language: rust
+severity: hint
+message: decision point
+rule:
+  kind: binary_expression
+  has:
+    field: operator
+    regex: '^(&&|\|\|)$'
+---
+# In `if let A = x && let B = y`, the grammar has no binary_expression. Each clause after the first
+# one is a decision point.
+id: dp-let-chain
+language: rust
+severity: hint
+message: decision point
+rule:
+  any:
+    - kind: let_condition
+    - kind: binary_expression
+    - kind: call_expression
+    - kind: field_expression
+    - kind: identifier
+    - kind: macro_invocation
+    - kind: parenthesized_expression
+    - kind: unary_expression
+  inside: { kind: let_chain }
+  follows: { regex: '^&&$' }
+---
+# --- comments ----------------------------------------------------------------
+id: meta-comment
+language: rust
+severity: hint
+message: comment
+rule:
+  any:
+    - kind: line_comment
+    - kind: block_comment

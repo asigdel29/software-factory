@@ -1,0 +1,91 @@
+# A software factory, declared in Open Factory Spec v0.2.0.
+# The repository names are examples. Replace them with your own.
+# checks/factory.rs checks this tree against the schemas and the cross-file rules in CI.
+schemaVersion: "0.2.0"
+name: Software factory
+description: >-
+  One ticket becomes one merge-ready pull request. The lead triages and plans. A judge owns one
+  pull request and checks every builder result. The owner merges. Each rule that a check can
+  enforce lives in the repository as that check, not as prose.
+codeForges:
+  - github
+repositories:
+  - owner: example-org
+    name: backend
+  - owner: example-org
+    name: ios-app
+  - owner: example-org
+    name: android-app
+workerDefaults:
+  model: medium
+scorerDefaults:
+  model: medium
+blueprint:
+  worker: lead
+  start:
+    to: triage
+  stages:
+    triage:
+      worker: lead
+      prompt:
+        file: stages/triage.md
+      outputs: One ticket for each pull request, or a stop with the reason.
+      to:
+        - stage: plan
+          when: The work needs a change in a repository.
+        - stage: end
+          when: The work needs no change, or a ticket already covers it.
+    plan:
+      worker: lead
+      prompt:
+        file: stages/plan.md
+      outputs: The plan, with one brief for each ticket.
+      to: pull-request
+    pull-request:
+      displayName: One pull request
+      description: A judge owns one ticket and one pull request. Builders do the leaf tasks.
+      worker: judge
+      inputs: The ticket and its brief.
+      outputs: A pushed branch with every check green, and the evidence.
+      start:
+        to: build
+      stages:
+        build:
+          worker: builder
+          prompt:
+            file: stages/build.md
+          to: verify
+        verify:
+          worker: judge
+          prompt:
+            file: stages/verify.md
+          to:
+            - stage: build
+              when: A check fails, or the evidence is missing.
+            - stage: review
+              when: Every check passes and the evidence is attached.
+        review:
+          worker: judge
+          prompt:
+            file: stages/review.md
+          to:
+            - stage: build
+              when: The review found a defect or a simplification that holds.
+            - stage: end
+              when: The review found nothing to change.
+      to: hand-over
+    hand-over:
+      worker: lead
+      prompt:
+        file: stages/hand-over.md
+      gates:
+        owner-merge:
+          prompt: >-
+            Show the owner the pull request, its green checks, the evidence and the answered
+            review threads. Only the owner merges. Agents never merge, approve or queue.
+          outputs: merged, or changes requested
+      to:
+        - stage: end
+          when: The owner merged the pull request.
+        - stage: plan
+          when: The owner requested changes.

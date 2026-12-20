@@ -1,0 +1,17 @@
+# Replay of a public slopgate change: start from its parent commit and make the change again.
+# The reference test fails at the starting commit and passes at the reference commit.
+title: Compare same-named functions by rank, not by position
+prompt: >-
+  In slopgate, findHotCallables pairs the same-named functions of a file by their order in the
+  source. When a change adds a simple function above a complex one with the same name, each pair
+  moves, and the gate reports a function that did not change. Make the comparison stable when a
+  simpler function with the same name is added or removed. Keep the diff small and add a test.
+successCriteria: >-
+  The file test/hot.test.ts of the reference commit passes on the trial result, every other test
+  passes, and the anti-slop scorer returns clean.
+tags:
+  - typescript
+startingRepoRefs:
+  - github:asigdel29/slopgate@35684f4fd042ce12931251b651d908d3b5185755
+x-reference:
+  commit: a85ad60d41e5a029e234929695c2f05a6090cca4

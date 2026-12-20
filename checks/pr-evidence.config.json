@@ -1,0 +1,5 @@
+{
+  "clientPaths": ["apps/*/{app,src}/**/*.{tsx,css}", "ios/**/*.swift", "android/**/ui/**/*.kt"],
+  "requiredSections": ["Why", "What", "How to Review", "Test Evidence"],
+  "maxFiles": 20
+}

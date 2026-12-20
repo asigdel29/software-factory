@@ -1,0 +1,5 @@
+# The one place that names the Rust version. CI and a contributor use the same one.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"
