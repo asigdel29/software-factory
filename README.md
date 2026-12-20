@@ -81,6 +81,10 @@ The engine of the slop gate is in `checks/slop/`. It measures the two metrics of
 7. Copy `factory/`. Change the repository names and the model names, and run `factory-checks factory`.
 8. Start your correction ledger from the template.
 
+## License
+
+The license is the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only). If you change this software and let people use it through a network, you must offer them your source code. [`NOTICE.md`](NOTICE.md) lists the parts that have a different license.
+
 ## Limits
 
 - No runtime executes `factory/factory.yaml` here. It declares the flow, and CI validates it.
