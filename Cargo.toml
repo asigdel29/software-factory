@@ -3,6 +3,7 @@
 name = "factory-checks"
 version = "0.1.0"
 edition = "2024"
+license = "AGPL-3.0-only"
 description = "Checks for a repository that coding agents work in: a slop gate, an evidence check, a rule check and a command guard."
 repository = "https://github.com/asigdel29/software-factory"
 publish = false
